@@ -113,7 +113,7 @@ table.kv tr.sum td{font-weight:700}
       <div class="wk" id="pwk"></div>
     </div>
   </div>
-  <div class="src">Kerze = Tagesverlauf (Körper: Eröffnung bis Schluss, grün steigend / rot fallend; Docht: Tageshoch und -tief). Daten: Xetra [1]–[5]; Werkzeug erstellt mit Claude [9].</div>
+  <div class="src">Linie: Stundenwerte [1] mit Tageshoch und -tief [1]–[5]; grün/rot = Tageshoch/-tief. Hoch und Tief im belegten Zeitfenster eingeordnet (Anhang). Werkzeug mit Claude [9].</div>
   <div class="ft"><span id="ft1">Wirtschaftsnews der Woche · KW 49 · Allgemeine BWL</span><span class="pg"></span></div>
 </section>
 
@@ -210,7 +210,7 @@ table.kv tr.sum td{font-weight:700}
     </div>
     <div class="meth">
       <h3>Datengrundlage und Methodik</h3>
-      <p><b>Darstellung:</b> Kerzendiagramm je Handelstag (Xetra, 9:00–17:30 Uhr). Körper: Eröffnung bis Schluss; Docht: Tageshoch und -tief. Die gestrichelte Linie verbindet die Schlusskurse.</p>
+      <p><b>Darstellung:</b> Stundenwerte des Xetra-DAX laut tagesschau.de [1], ergänzt um Eröffnung, Tageshoch, Tagestief und Schluss [1]–[5]. Hoch und Tief sind innerhalb des Zeitfensters eingeordnet, das die Zwischenmeldungen von finanzen.at/.ch belegen; die genaue Uhrzeit wird nicht veröffentlicht.</p>
       <p><b>Daten:</b> Schlusskurse laut tagesschau.de [1]; Eröffnung, Hoch und Tief aus den Xetra-Schlussberichten [2]–[5] bzw. [1] (Freitag). Alle Schlusskurse stimmen zwischen [1] und [2]–[5] überein.</p>
       <p><b>Berechnung:</b> Veränderungen beziehen sich auf den Schluss des Vortages bzw. der Vorwoche (27.11.2026: 25.441,24 Punkte [1]).</p>
       <p><b>KI-Einsatz:</b> Werkzeug und Datenrecherche mit Claude [9]; jeder Kurswert ist einer Quelle zugeordnet.</p>
@@ -252,17 +252,17 @@ table.kv tr.sum td{font-weight:700}
 {
 const MODE='tool';
 const SAMPLE={kw:"KW 49",von:"30.11.2026",bis:"04.12.2026",prev:25441.24,days:[
-{n:"Montag",s:"Mo",t:"30.11.",o:25591.69,h:25619.03,l:25359.51,c:25373.68,v:[25497.39,25430.43,25483.04,25496,25512.23,25462.25,25444.59,25400.26,25373.68]},
-{n:"Dienstag",s:"Di",t:"01.12.",o:25558.60,h:25594.91,l:25429.85,c:25558.80,v:[25528.61,25503.41,25568.84,25549.58,25560.87,25530.38,25538.59,25539.14,25558.8]},
-{n:"Mittwoch",s:"Mi",t:"02.12.",o:25617.93,h:25840.18,l:25568.54,c:25801.24,v:[25603.18,25581.02,25671.22,25701.71,25736.51,25758.16,25828.15,25811.62,25801.24]},
-{n:"Donnerstag",s:"Do",t:"03.12.",o:25882.19,h:25940.45,l:25716.14,c:25812.68,v:[25850.41,25830.72,25797.78,25776.13,25735.22,25785.7,25765.06,25799.68,25812.68]},
-{n:"Freitag",s:"Fr",t:"04.12.",o:25721.39,h:25996.25,l:25683.29,c:25917.05,v:[25801.48,25844.44,25870.98,25956.38,25901.71,25935.89,25961.73,25935.71,25917.05]}]};
+{n:"Montag",ht:9.17,lt:17.25,s:"Mo",t:"30.11.",o:25591.69,h:25619.03,l:25359.51,c:25373.68,v:[25497.39,25430.43,25483.04,25496,25512.23,25462.25,25444.59,25400.26,25373.68]},
+{n:"Dienstag",ht:12.5,lt:15.75,s:"Di",t:"01.12.",o:25558.60,h:25594.91,l:25429.85,c:25558.80,v:[25528.61,25503.41,25568.84,25549.58,25560.87,25530.38,25538.59,25539.14,25558.8]},
+{n:"Mittwoch",ht:16.25,lt:10.5,s:"Mi",t:"02.12.",o:25617.93,h:25840.18,l:25568.54,c:25801.24,v:[25603.18,25581.02,25671.22,25701.71,25736.51,25758.16,25828.15,25811.62,25801.24]},
+{n:"Donnerstag",ht:9.5,lt:13.75,s:"Do",t:"03.12.",o:25882.19,h:25940.45,l:25716.14,c:25812.68,v:[25850.41,25830.72,25797.78,25776.13,25735.22,25785.7,25765.06,25799.68,25812.68]},
+{n:"Freitag",ht:15.83,lt:9.25,s:"Fr",t:"04.12.",o:25721.39,h:25996.25,l:25683.29,c:25917.05,v:[25801.48,25844.44,25870.98,25956.38,25901.71,25935.89,25961.73,25935.71,25917.05]}]};
 const clone=o=>JSON.parse(JSON.stringify(o));
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let D=clone(SAMPLE);
 try{const s=store.get('dax-deck-data');if(s)D=valid(JSON.parse(s))}catch(e){D=clone(SAMPLE)}
-function valid(o){if(!o||!Array.isArray(o.days)||o.days.length!==5||typeof o.prev!=='number')throw new Error('Struktur');o.days.forEach(d=>{['o','h','l','c'].forEach(k=>{if(typeof d[k]!=='number'||!isFinite(d[k]))throw new Error(k)});if(d.v&&(!Array.isArray(d.v)||d.v.some(x=>typeof x!=='number')))throw new Error('v')});return o}
+function valid(o){if(!o||!Array.isArray(o.days)||o.days.length!==5||typeof o.prev!=='number')throw new Error('Struktur');o.days.forEach(d=>{['o','h','l','c'].forEach(k=>{if(typeof d[k]!=='number'||!isFinite(d[k]))throw new Error(k)});['ht','lt'].forEach(k=>{if(d[k]!==undefined&&(typeof d[k]!=='number'||d[k]<9||d[k]>17.5))throw new Error(k)});if(d.v&&(!Array.isArray(d.v)||d.v.some(x=>typeof x!=='number')))throw new Error('v')});return o}
 
 const nf0=new Intl.NumberFormat('de-DE',{maximumFractionDigits:0}),nf2=new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const sg=v=>(v>=0?'+':'−');
@@ -284,35 +284,38 @@ const toolSlide=$('s-tool');
 /* ---------- Kursverlauf ---------- */
 const W=860,H=400,L=66,R=14,T=16,B=34;
 let t=0,step=0,anim=0,playing=false;
-function buildP(){}
-const gr=(x,i)=>Math.max(0,Math.min(1,x-i));
-function valAt(x){if(x<=0)return D.prev;const i=Math.min(4,Math.ceil(x)-1),d=D.days[i];return d.o+(d.c-d.o)*gr(x,i)}
+const FC=17.5;const fr=h=>(h-9)/8.5;
+function dayPts(d){let p=[[9,d.o,'o']];if(d.v&&d.v.length===9){d.v.forEach((v,k)=>p.push([k===8?FC:10+k,v,k===8?'c':'v']))}else p.push([FC,d.c,'c']);
+  const near=v=>p.reduce((a,q)=>Math.abs(q[1]-v)<Math.abs(a[1]-v)?q:a)[0];
+  const ht=typeof d.ht==='number'?d.ht:Math.min(FC-.05,near(d.h)+.25),lt=typeof d.lt==='number'?d.lt:Math.min(FC-.05,near(d.l)+.25);
+  p.push([ht,d.h,'h'],[lt,d.l,'l']);return p.sort((a,b)=>a[0]-b[0])}
+let P=[];function buildP(){P=[];D.days.forEach((d,i)=>dayPts(d).forEach(([h,v,k])=>P.push([i+fr(h),v,k,i])))}
+function valAt(x){if(x<=0)return D.prev;for(let k=1;k<P.length;k++){if(P[k][0]>=x){const a=P[k-1],b=P[k];if(b[0]===a[0])return b[1];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])}}return P[P.length-1][1]}
 let lo,hi;function range(){const all=D.days.flatMap(d=>[d.h,d.l]).concat(D.prev);lo=Math.min(...all);hi=Math.max(...all);const st=niceStep();lo=Math.floor((lo-st*.15)/st)*st;hi=Math.ceil((hi+st*.15)/st)*st}
 function niceStep(){const r=Math.max(...D.days.map(d=>d.h))-Math.min(...D.days.map(d=>d.l));return [50,100,200,250,500,1000].find(s=>r/s<=5)||1000}
 const X=x=>L+x*(W-L-R)/5,Y=v=>T+(hi-v)/(hi-lo)*(H-T-B),CX=i=>(X(i)+X(i+1))/2;
 function draw(){
-  const hl=$('hl').checked,st=niceStep(),slot=X(1)-X(0),bw=slot*.34;let g='';
+  const hl=$('hl').checked,st=niceStep(),slot=X(1)-X(0);let g='';
   for(let i=0;i<5;i++){if(i%2===0)g+=`<rect x="${X(i)}" y="${T}" width="${slot}" height="${H-T-B}" fill="#f6f6f4"/>`}
   for(let v=lo;v<=hi+1e-6;v+=st){g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e2e2df"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#5f5f5c">${nf0.format(v)}</text>`}
+  const done=i=>t>=i+1-1e-6;
+  if(hl)D.days.forEach((d,i)=>{if(!done(i))return;g+=`<rect x="${X(i)+3}" y="${Y(d.h)}" width="${slot-6}" height="${Y(d.l)-Y(d.h)}" fill="#E2001A" opacity=".08"/><line x1="${X(i)+3}" x2="${X(i+1)-3}" y1="${Y(d.h)}" y2="${Y(d.h)}" stroke="#1a7f3c" stroke-width="1.4"/><line x1="${X(i)+3}" x2="${X(i+1)-3}" y1="${Y(d.l)}" y2="${Y(d.l)}" stroke="#c4001a" stroke-width="1.4"/>`});
   g+=`<line x1="${L}" x2="${W-R}" y1="${Y(D.prev)}" y2="${Y(D.prev)}" stroke="#5f5f5c" stroke-dasharray="4 4"/><text x="${W-R-4}" y="${Y(D.prev)+15}" text-anchor="end" font-size="11" fill="#5f5f5c">Schluss Vorwoche ${nf2.format(D.prev)}</text>`;
   const ci=Math.min(4,Math.ceil(t)-1);
   D.days.forEach((d,i)=>{g+=`<text x="${CX(i)}" y="${H-12}" text-anchor="middle" font-size="13" fill="${i===ci?'#1d1d1b':'#5f5f5c'}" font-weight="${i===ci?700:400}">${esc(d.s)} ${esc(d.t)}</text>`;if(i)g+=`<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${H-B}" stroke="#d6d6d3"/>`});
   g+=`<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="#9d9d99"/>`;
-  if(t>0){const pts=[[L,Y(D.prev)]];for(let i=0;i<5;i++){const k=gr(t,i);if(k<=0)break;pts.push([CX(i),Y(d0(i,k))])}
-    g+=`<polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="#9d9d99" stroke-width="1.5" stroke-dasharray="2 3"/>`}
-  function d0(i,k){const d=D.days[i];return d.o+(d.c-d.o)*k}
-  D.days.forEach((d,i)=>{const k=gr(t,i);if(k<=0)return;const up=d.c>=d.o,col=up?'#1a7f3c':'#c4001a',cx=CX(i);
-    const top=d.o+(d.h-d.o)*k,bot=d.o-(d.o-d.l)*k,b1=d.o,b2=d.o+(d.c-d.o)*k;
-    g+=`<line x1="${cx}" x2="${cx}" y1="${Y(top)}" y2="${Y(bot)}" stroke="${col}" stroke-width="2"/>`;
-    g+=`<rect x="${cx-bw/2}" y="${Math.min(Y(b1),Y(b2))}" width="${bw}" height="${Math.max(2,Math.abs(Y(b1)-Y(b2)))}" fill="${up?'#ffffff':col}" stroke="${col}" stroke-width="2"/>`;
-    if(k>=1)g+=`<circle cx="${cx}" cy="${Y(d.c)}" r="3.5" fill="#1d1d1b"/>`});
+  if(t>0){const q=P.filter(p=>p[0]<=t+1e-9);if(t<P[P.length-1][0]-1e-9)q.push([t,valAt(t)]);
+    g+=`<path d="M${q.map(p=>X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' L')}" fill="none" stroke="#1d1d1b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    P.forEach(p=>{if(p[0]>t+1e-9)return;if(p[2]==='c')g+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" fill="#fff" stroke="#1d1d1b" stroke-width="1.6"/>`;
+      else if(hl&&done(p[3])&&(p[2]==='h'||p[2]==='l'))g+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" fill="${p[2]==='h'?'#1a7f3c':'#c4001a'}"/>`})}
   if(hl&&t>=5){const iH=D.days.reduce((a,d,i)=>d.h>D.days[a].h?i:a,0),iL=D.days.reduce((a,d,i)=>d.l<D.days[a].l?i:a,0);
-    const mk=(i,v,txt,col,dy)=>{const cx=CX(i),tx=Math.min(Math.max(cx,L+80),W-R-80);return `<circle cx="${cx}" cy="${Y(v)}" r="5.5" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${tx}" y="${Y(v)+dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${col}">${txt} ${nf2.format(v)}</text>`};
-    g+=mk(iH,D.days[iH].h,'Wochenhoch','#1a7f3c',-11)+mk(iL,D.days[iL].l,'Wochentief','#c4001a',22)}
-  else if(t>0){g+=`<circle cx="${ci>=0?CX(ci):L}" cy="${Y(valAt(t))}" r="5.5" fill="#E2001A" stroke="#fff" stroke-width="2"/>`}
+    const ph=P.find(p=>p[3]===iH&&p[2]==='h'),pl=P.find(p=>p[3]===iL&&p[2]==='l');
+    const mk=(p,txt,col,dy)=>{const x=X(p[0]),tx=Math.min(Math.max(x,L+80),W-R-80);return `<circle cx="${x}" cy="${Y(p[1])}" r="6" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${tx}" y="${Y(p[1])+dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${col}">${txt} ${nf2.format(p[1])}</text>`};
+    g+=mk(ph,'Wochenhoch','#1a7f3c',-11)+mk(pl,'Wochentief','#c4001a',21)}
+  else if(t>0)g+=`<circle cx="${X(Math.min(t,P[P.length-1][0]))}" cy="${Y(valAt(t))}" r="6" fill="#E2001A" stroke="#fff" stroke-width="2"/>`;
   $('chart').innerHTML=g;
 }
-function timeLabel(x){if(x<=0)return 'Ausgangslage: Schluss der Vorwoche';const i=Math.min(4,Math.ceil(x)-1),d=D.days[i];return gr(x,i)>=.999?`${d.n}, ${d.t} · Xetra-Schluss`:`${d.n}, ${d.t}`}
+function timeLabel(x){if(x<=0)return 'Ausgangslage: Schluss der Vorwoche';const i=Math.min(4,Math.ceil(x)-1),d=D.days[i];return x>=i+1-1e-6?`${d.n}, ${d.t} · Xetra-Schluss`:`${d.n}, ${d.t}`}
 function ui(){
   const v=valAt(t);$('cv').textContent=nf2.format(v);
   const ch=(v/D.prev-1)*100;$('cchg').textContent=t>0?pct(ch)+' zur Vorwoche':'';$('cchg').className='chg '+(ch>=0?'pos':'neg');
