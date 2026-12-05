@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAX Wochenrückblick</title>
+<style>
+/* VOICE: förmlich, wissenschaftlich, ruhig – wie eine Praxisarbeit der DHBW
+   IDEA: Präsentationsfolien im Stil des DHBW-Musterberichts, mit eingebautem Kurswerkzeug
+   PICTURE: DAX-Stundenverlauf der Woche, Tag für Tag aufgebaut
+   COLOUR and TYPE: Weiß, Schwarz, Grau; DHBW-Rot #E2001A nur für Hervorhebung; Arial
+   LAYOUT: 16:9-Folien mit Kopfzeile (Titel, Logo), Fußzeile (Veranstaltung, Seitenzahl) */
+:root{--ink:#1d1d1b;--mut:#5f5f5c;--rule:#c9c9c6;--soft:#f3f3f1;--red:#E2001A;--up:#1a7f3c;--down:#c4001a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#d9d9d6;color:var(--ink);font:16px/1.45 Arial,Helvetica,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;background:#fff;box-shadow:0 2px 18px rgba(0,0,0,.18)}
+.slide{position:absolute;inset:0;display:none;padding:0 56px}
+.slide.on{display:block}
+.hd{height:96px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule)}
+.hd h2{margin:0;font-size:28px;font-weight:700;letter-spacing:0}
+.hd h2 span{color:var(--mut);font-weight:400;margin-right:14px}
+.hd img{height:50px}
+.hd .brand{font-size:14px;color:var(--mut);text-align:right}
+.ft{position:absolute;left:56px;right:56px;bottom:0;height:44px;border-top:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--mut)}
+.src{position:absolute;left:56px;right:56px;bottom:52px;font-size:11px;color:var(--mut)}
+[contenteditable]{outline:none;border-radius:3px}
+[contenteditable]:hover{background:#fff7d6}
+[contenteditable]:focus{background:#fff1b8}
+[contenteditable]:empty::before{content:attr(data-ph);color:#a0a09c}
+button{font:inherit;color:inherit;cursor:pointer}
+.nav{position:fixed;right:14px;top:12px;display:flex;gap:8px;z-index:5;opacity:0;transition:opacity .2s}.nav:hover,.nav:focus-within{opacity:1}
+.nav button{min-width:44px;min-height:44px;border:1px solid #b9b9b5;background:#fff;border-radius:6px;font-size:14px;padding:0 12px}
+.nav button:focus-visible,.ctl button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+
+<!-- ===== Folie 1: Titel ===== -->
+<style>
+.tt{padding:56px 72px 0}
+.tt .logos{display:flex;justify-content:space-between;align-items:flex-start;height:120px}
+.tt .logos img.abb{height:58px;margin-top:22px}
+.tt .logos img.dh{height:104px}
+.tt .mid{text-align:center;margin-top:70px}
+.tt h1{font-size:40px;margin:0 0 10px}
+.tt .kw{font-size:22px;margin:0 0 42px}
+.tt p{margin:4px 0;font-size:17px}
+.tt .meta{position:absolute;left:128px;bottom:84px;display:grid;grid-template-columns:200px 600px;row-gap:6px;font-size:16px}
+.tt .meta div:nth-child(odd){color:var(--mut)}
+</style>
+<section class="slide deckonly" data-title="Titel">
+  <div class="tt">
+    <div class="logos"></div>
+    <div class="mid">
+      <h1>Wirtschaftsnews der Woche</h1>
+      <p class="kw" id="ttkw">Kalenderwoche 49 · 30.11. – 04.12.2026</p>
+      <p>Präsentation im Modul Allgemeine Betriebswirtschaftslehre</p>
+      <p contenteditable="true" data-k="sg" data-ph="Studiengang">des Studiengangs Wirtschaftsingenieurwesen</p>
+      <p>an der Dualen Hochschule Baden-Württemberg Mannheim</p>
+    </div>
+    <div class="meta">
+      <div>Vorgelegt von</div><div contenteditable="true" data-k="names" data-ph="Namen der Gruppenmitglieder"></div>
+      <div>Kurs</div><div contenteditable="true" data-k="kurs" data-ph="z. B. WWI-WING 26"></div>
+      <div>Dozent/in</div><div contenteditable="true" data-k="doz" data-ph="Name der Dozentin / des Dozenten"></div>
+      <div>Datum</div><div contenteditable="true" data-k="dat" data-ph="Datum der Präsentation"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Folie 2: DAX-Verlauf (Tool) ===== -->
+<style>
+.tool{display:grid;grid-template-columns:860px 1fr;gap:28px;margin-top:18px}
+.cur{display:flex;align-items:baseline;gap:16px;height:52px}
+.cur b{font-size:40px;font-variant-numeric:tabular-nums}
+.cur .when{font-size:15px;color:var(--mut)}
+.cur .chg{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+#chart{display:block;width:860px;height:400px}
+.ctl{display:flex;align-items:center;gap:10px;margin-top:6px}
+.ctl button{height:36px;border:1px solid #b9b9b5;background:#fff;border-radius:5px;padding:0 12px;font-size:14px}
+.ctl button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ctl .play{background:var(--red);color:#fff;border-color:var(--red);font-weight:700}
+.ctl input[type=range]{flex:1;accent-color:var(--red)}
+.ctl label{font-size:14px;display:flex;align-items:center;gap:6px;cursor:pointer}
+.ctl label input{accent-color:var(--red);width:18px;height:18px}
+.pan h3{font-size:15px;margin:6px 0 8px;color:var(--mut);font-weight:400}
+.pan .day{font-size:20px;font-weight:700;margin:0 0 8px}
+table.kv{border-collapse:collapse;width:100%;font-size:15px}
+table.kv td{padding:7px 0;border-bottom:1px solid #e4e4e1}
+table.kv td+td{text-align:right;font-variant-numeric:tabular-nums}
+table.kv tr.sum td{font-weight:700}
+.pan .wk{margin-top:22px}
+.pos{color:var(--up)}.neg{color:var(--down)}
+</style>
+<section class="slide" data-title="DAX-Verlauf" id="s-tool">
+  <div class="hd"><h2><span class="num">1</span>Entwicklung des DAX in der <span id="hkw" style="color:inherit;margin:0;font-weight:700">KW 49</span></h2><div class="brand">DAX-Wochenwerkzeug<br>erstellt mit Claude</div></div>
+  <div class="tool">
+    <div>
+      <div class="cur"><b id="cv">25.441</b><span class="chg" id="cchg"></span><span class="when" id="cw">Ausgangslage: Schluss der Vorwoche</span></div>
+      <svg id="chart" viewBox="0 0 860 400" role="img" aria-label="DAX-Stundenverlauf der Woche"></svg>
+      <div class="ctl">
+        <button class="play" id="play">▶ Abspielen</button>
+        <span id="dbtn" style="display:flex;gap:6px"></span>
+        <input type="range" id="sl" min="0" max="500" value="0" aria-label="Zeitpunkt in der Woche">
+        <label><input type="checkbox" id="hl"> Hoch/Tief</label>
+      </div>
+    </div>
+    <div class="pan">
+      <h3>Kursdaten des Tages (Xetra, Punkte)</h3>
+      <p class="day" id="pday">–</p>
+      <table class="kv" id="ptab"></table>
+      <div class="wk" id="pwk"></div>
+    </div>
+  </div>
+  <div class="src">Datenbasis: Stundenwerte und Schlusskurse Xetra-DAX [1]; Eröffnung, Tageshoch und -tief [1]–[4]; Darstellung: eigenes Werkzeug, erstellt mit Claude [8].</div>
+  <div class="ft"><span id="ft1">Wirtschaftsnews der Woche · KW 49 · Allgemeine BWL</span><span class="pg"></span></div>
+</section>
+
+<!-- ===== Folie 3: Auswertung ===== -->
+<style>
+.ev{display:grid;grid-template-columns:560px 1fr;gap:48px;margin-top:26px}
+.ev table.kv td{padding:8px 0;font-size:16px}
+.ev h3{font-size:17px;margin:0 0 10px}
+.ev ul{margin:0;padding-left:20px;font-size:16px}
+.ev li{margin-bottom:8px}
+#bars{display:block;width:100%;height:230px}
+</style>
+<section class="slide" data-title="Auswertung">
+  <div class="hd"><h2><span class="num">2</span>Auswertung der Handelswoche</h2><div class="brand">DAX-Wochenwerkzeug<br>erstellt mit Claude</div></div>
+  <div class="ev">
+    <div>
+      <h3>Kennzahlen</h3>
+      <table class="kv" id="kz"></table>
+    </div>
+    <div>
+      <h3>Tagesveränderung zum Vortagesschluss</h3>
+      <svg id="bars" viewBox="0 0 560 230" role="img" aria-label="Tagesveränderungen in Prozent, Montag bis Freitag"></svg>
+      <h3 style="margin-top:14px">Einordnung</h3>
+      <ul contenteditable="true" data-k="einordnung">
+        <li>Der DAX setzt seine Erholung nach dem Rückgang im November fort und beendet die zweite Gewinnwoche in Folge [5].</li>
+        <li>Größter Tagesgewinn am Mittwoch; der Index steigt dabei über seine 50-Tage-Linie [6].</li>
+        <li>Am Freitag dämpfen schwache US-Arbeitsmarktdaten die Zinssorgen; Wochenhoch im Tagesverlauf [1], [7].</li>
+      </ul>
+    </div>
+  </div>
+  <div class="src">Berechnungen auf Basis der Xetra-Schlusskurse [1]; Hoch und Tief im Handelsverlauf [1]–[4].</div>
+  <div class="ft"><span class="f1">Wirtschaftsnews der Woche · KW 49 · Allgemeine BWL</span><span class="pg"></span></div>
+</section>
+
+<!-- ===== Folie 4: Vorlage Nachricht mit Bild ===== -->
+<style>
+.nw{display:grid;grid-template-columns:600px 1fr;gap:40px;margin-top:28px}
+.drop{width:600px;height:360px;border:1px dashed #a9a9a5;background:var(--soft);display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mut);font-size:15px;cursor:pointer;overflow:hidden;position:relative}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cap{font-size:13px;color:var(--mut);margin-top:8px}
+.nw .rub{font-size:14px;color:var(--red);font-weight:700;margin:0 0 8px}
+.nw h3{font-size:26px;line-height:1.2;margin:0 0 18px}
+.nw ul{margin:0 0 18px;padding-left:20px;font-size:17px}
+.nw li{margin-bottom:8px}
+.nw .bwl{background:var(--soft);padding:14px 16px;font-size:15px}
+.nw .bwl b{display:block;margin-bottom:4px}
+</style>
+<section class="slide deckonly" data-title="Nachricht (Vorlage)">
+  <div class="hd"><h2><span class="num">3</span><span contenteditable="true" data-k="n1t" data-ph="Nachricht 1: Thema" style="color:inherit;margin:0;font-weight:700"></span></h2><div class="brand">DAX-Wochenwerkzeug<br>erstellt mit Claude</div></div>
+  <div class="nw">
+    <div>
+      <label class="drop" id="drop" for="file">Bild hierher ziehen oder klicken<br>(Foto, Grafik oder Diagramm zur Nachricht)</label>
+      <input type="file" id="file" accept="image/*" hidden>
+      <div class="cap" contenteditable="true" data-k="n1cap" data-ph="Abb. 1: Bildbeschreibung [Quelle]"></div>
+    </div>
+    <div>
+      <p class="rub" contenteditable="true" data-k="n1r" data-ph="Rubrik, z. B. Unternehmen · Energie"></p>
+      <h3 contenteditable="true" data-k="n1h" data-ph="Kernaussage der Nachricht in einem Satz"></h3>
+      <ul contenteditable="true" data-k="n1b"><li>Fakt 1 mit Zahl [Quelle]</li><li>Fakt 2 [Quelle]</li></ul>
+      <div class="bwl"><b>Betriebswirtschaftliche Bedeutung</b><span contenteditable="true" data-k="n1bwl" data-ph="Welche Unternehmen, Märkte oder Kennzahlen sind betroffen?"></span></div>
+    </div>
+  </div>
+  <div class="src" contenteditable="true" data-k="n1src" data-ph="Quellen: [9], [10]"></div>
+  <div class="ft"><span class="f1">Wirtschaftsnews der Woche · KW 49 · Allgemeine BWL</span><span class="pg"></span></div>
+</section>
+
+<!-- ===== Folie 5: Quellen ===== -->
+<style>
+.qu{display:grid;grid-template-columns:1fr 380px;gap:40px;margin-top:22px}
+.qu ol{margin:0;padding:0;list-style:none;font-size:12.5px;line-height:1.4}
+.qu li{display:grid;grid-template-columns:34px 1fr;margin-bottom:7px}
+
+.qu .url{word-break:break-all;color:var(--mut)}
+.qu .meth{background:var(--soft);padding:16px 18px;font-size:13.5px}
+.qu .meth h3,.qu h3{font-size:16px;margin:0 0 10px}
+.qu .meth p{margin:0 0 8px}
+</style>
+<section class="slide" data-title="Quellen">
+  <div class="hd"><h2><span class="num">4</span>Quellen und Methodik</h2><div class="brand">DAX-Wochenwerkzeug<br>erstellt mit Claude</div></div>
+  <div class="qu">
+    <div>
+      <h3>Literatur- und Quellenverzeichnis</h3>
+      <ol>
+        <li><b style="font-weight:400">[1]</b><span>tagesschau.de / Infront Financial Technology GmbH, „DAX® Kurs aktuell“, Kursdaten (Stundenwerte 1W, Schlusskurse, Eröffnung/Hoch/Tief 04.12.). [Online]. <span class="url">https://www.tagesschau.de/wirtschaft/boersenkurse/dax-index-846900/</span> [Zugriff am 05.12.2026].</span></li>
+        <li><b style="font-weight:400">[2]</b><span>finanzen.net, „Historische Kursdaten DAX 40“ (Eröffnung/Hoch/Tief 30.11. und 01.12.). [Online]. <span class="url">https://www.finanzen.net/index/dax/historisch</span> [Zugriff am 05.12.2026].</span></li>
+        <li><b style="font-weight:400">[3]</b><span>Investing.com, „DAX Historische Daten“ (Eröffnung/Hoch/Tief 02.12.). [Online]. <span class="url">https://de.investing.com/indices/germany-30-historical-data</span> [Zugriff am 05.12.2026].</span></li>
+        <li><b style="font-weight:400">[4]</b><span>BBN Times, „Germany's DAX 40 Inches Up 0.04% to 25,812.68 …“, 03.12.2026 (Eröffnung/Hoch/Tief 03.12.). [Online]. <span class="url">https://bbntimes.com/global-economy/germany-s-dax-40-inches-up-0-04-to-25-812-68-as-infineon-rallies-and-deutsche-borse-slumps</span> [Zugriff am 05.12.2026].</span></li>
+        <li><b style="font-weight:400">[5]</b><span>aktiencheck.de (dpa-AFX), „DAX Tagesbilanz: 25.917,05 Punkte und zweite Gewinnwoche …“, 04.12.2026. [Online]. <span class="url">https://aktiencheck.de/artikel/dax-tagesbilanz-2591705-punkte-und-zweite-gewinnwoche-jobschock-openai-zweifel</span> [Zugriff am 05.12.2026].</span></li>
+        <li><b style="font-weight:400">[6]</b><span>AD HOC NEWS, „DAX schließt 0,95 Prozent höher – Erholung setzt sich fort“, 02.12.2026. [Online]. <span class="url">https://www.ad-hoc-news.de/boerse/news/marktberichte/dax-schliesst-0-95-prozent-hoeher-erholung-setzt-sich-fort/70586743</span> [Zugriff am 05.12.2026].</span></li>
+        <li><b style="font-weight:400">[7]</b><span>finanzen.at (Dow Jones), „XETRA-SCHLUSS/DAX legt zum Wochenausklang zu – Schwacher US-Arbeitsmarktbericht“, 04.12.2026. [Online]. <span class="url">https://www.finanzen.at/nachrichten/aktien/xetra-schluss-dax-legt-zum-wochenausklang-zu-schwacher-us-arbeitsmarktbericht-1036825517</span> [Zugriff am 05.12.2026].</span></li>
+        <li><b style="font-weight:400">[8]</b><span>Anthropic, „Claude“ (Modell Claude Opus 5.5), KI-Assistent; verwendet für Datenrecherche und Programmierung des DAX-Wochenwerkzeugs, 05.12.2026. [Online]. <span class="url">https://claude.ai</span></span></li>
+      </ol>
+    </div>
+    <div class="meth">
+      <h3>Datengrundlage und Methodik</h3>
+      <p><b>Kursverlauf:</b> Stundenwerte des Xetra-DAX laut tagesschau.de (Datenlieferant Infront) [1]. Jeder Wert wird am Ende seiner Handelsstunde eingezeichnet, der letzte Wert entspricht dem Schlusskurs (17:30 Uhr).</p>
+      <p><b>Tageskennzahlen:</b> Schlusskurse aller Tage laut [1]; Eröffnung, Hoch und Tief laut [1]–[4]. Kursdaten sind mindestens 15 Minuten zeitverzögert.</p>
+      <p><b>Berechnung:</b> Veränderungen beziehen sich auf den Schluss des Vortages bzw. der Vorwoche (27.11.2026: 25.441,24 Punkte [1]).</p>
+      <p><b>KI-Einsatz:</b> Das Werkzeug wurde mit Claude [8] erstellt. Alle Kurswerte stammen aus den genannten Quellen und wurden gegen [1] abgeglichen.</p>
+    </div>
+  </div>
+  <div class="ft"><span class="f1">Wirtschaftsnews der Woche · KW 49 · Allgemeine BWL</span><span class="pg"></span></div>
+</section>
+
+</div>
+
+<div class="nav">
+  <button id="bdata" title="Kursdaten bearbeiten">Daten</button>
+  <button id="bfs" title="Vollbild (F)">Vollbild</button>
+  <button id="bprev" aria-label="Zurück">←</button>
+  <button id="bnext" aria-label="Weiter">→</button>
+</div>
+
+<style>
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:10}
+.dlg.on{display:flex}
+.dlg .box{background:#fff;width:min(760px,94vw);max-height:90vh;overflow:auto;padding:22px 24px;border-radius:6px}
+.dlg h3{margin:0 0 8px}
+.dlg p{font-size:14px;color:var(--mut);margin:6px 0}
+.dlg textarea{width:100%;height:240px;font:12px/1.4 ui-monospace,Menlo,monospace;padding:8px;border:1px solid #b9b9b5;border-radius:4px}
+.dlg .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.dlg button{min-height:40px;padding:0 14px;border:1px solid #b9b9b5;background:#fff;border-radius:5px}
+#dmsg{font-size:14px}
+</style>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt">
+  <div class="box">
+    <h3 id="dlgt">Kursdaten der Woche</h3>
+    <p>Hier stehen die Daten im JSON-Format. Für eine neue Woche: Daten per Prompt von Claude erzeugen lassen (siehe Quellenfolie) und hier einfügen.</p>
+    <textarea id="dj" spellcheck="false" aria-label="Kursdaten als JSON"></textarea>
+    <div class="row"><button id="dapply">Übernehmen</button><button id="dcopy">Kopieren</button><button id="dreset">Beispielwoche KW 49</button><button id="dclose">Schließen</button><span id="dmsg" aria-live="polite"></span></div>
+  </div>
+</div>
+
+<script>
+{
+const MODE='tool';
+const SAMPLE={kw:"KW 49",von:"30.11.2026",bis:"04.12.2026",prev:25441.24,days:[
+{n:"Montag",s:"Mo",t:"30.11.",o:25591.69,h:25619.03,l:25359.51,c:25373.68,v:[25497.39,25430.43,25483.04,25496,25512.23,25462.25,25444.59,25400.26,25373.68]},
+{n:"Dienstag",s:"Di",t:"01.12.",o:25558.60,h:25594.91,l:25429.85,c:25558.80,v:[25528.61,25503.41,25568.84,25549.58,25560.87,25530.38,25538.59,25539.14,25558.8]},
+{n:"Mittwoch",s:"Mi",t:"02.12.",o:25540.06,h:25841.84,l:25540.05,c:25801.24,v:[25603.18,25581.02,25671.22,25701.71,25736.51,25758.16,25828.15,25811.62,25801.24]},
+{n:"Donnerstag",s:"Do",t:"03.12.",o:25882.19,h:25940.45,l:25716.14,c:25812.68,v:[25850.41,25830.72,25797.78,25776.13,25735.22,25785.7,25765.06,25799.68,25812.68]},
+{n:"Freitag",s:"Fr",t:"04.12.",o:25721.39,h:25996.25,l:25683.29,c:25917.05,v:[25801.48,25844.44,25870.98,25956.38,25901.71,25935.89,25961.73,25935.71,25917.05]}]};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let D=clone(SAMPLE);
+try{const s=store.get('dax-deck-data');if(s)D=valid(JSON.parse(s))}catch(e){D=clone(SAMPLE)}
+function valid(o){if(!o||!Array.isArray(o.days)||o.days.length!==5||typeof o.prev!=='number')throw new Error('Struktur');o.days.forEach(d=>{['o','h','l','c'].forEach(k=>{if(typeof d[k]!=='number'||!isFinite(d[k]))throw new Error(k)});if(d.v&&(!Array.isArray(d.v)||d.v.some(x=>typeof x!=='number')))throw new Error('v')});return o}
+
+const nf0=new Intl.NumberFormat('de-DE',{maximumFractionDigits:0}),nf2=new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const sg=v=>(v>=0?'+':'−');
+const pct=v=>sg(v)+nf2.format(Math.abs(v))+' %';
+const pts=v=>sg(v)+nf2.format(Math.abs(v));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Folien ---------- */
+let slides=[...document.querySelectorAll('.slide')];
+if(MODE==='tool'){slides.filter(s=>s.classList.contains('deckonly')).forEach(s=>s.remove());slides=[...document.querySelectorAll('.slide')]}
+let cur=0;
+function show(i){cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,k)=>s.classList.toggle('on',k===cur));
+  document.querySelectorAll('.pg').forEach(p=>{const s=p.closest('.slide');p.textContent=(slides.indexOf(s)+1)+' / '+slides.length});
+  store.set('dax-deck-slide',String(cur))}
+function fit(){const k=Math.min(innerWidth/1280,innerHeight/720)*0.98;$('stage').style.transform=`translate(-50%,-50%) scale(${k})`}
+addEventListener('resize',fit);fit();
+const toolSlide=$('s-tool');
+
+/* ---------- Kursverlauf ---------- */
+const W=860,H=400,L=66,R=14,T=16,B=34;
+let t=0,step=0,anim=0,playing=false;
+function dayPoints(d){if(d.v&&d.v.length===9)return [[0,d.o]].concat(d.v.map((v,k)=>[k===8?1:(k+1)/8.5,v]));return [[0,d.o],[1,d.c]]}
+let P=[];function buildP(){P=[];D.days.forEach((d,i)=>dayPoints(d).forEach(([f,v])=>P.push([i+f,v])))}
+function valAt(x){if(x<=0)return D.prev;for(let k=1;k<P.length;k++){if(P[k][0]>=x){const a=P[k-1],b=P[k];if(b[0]===a[0])return b[1];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])}}return P[P.length-1][1]}
+let lo,hi;function range(){const all=D.days.flatMap(d=>[d.h,d.l]).concat(D.prev);lo=Math.min(...all);hi=Math.max(...all);const st=niceStep();lo=Math.floor((lo-st*.15)/st)*st;hi=Math.ceil((hi+st*.15)/st)*st}
+function niceStep(){const r=Math.max(...D.days.map(d=>d.h))-Math.min(...D.days.map(d=>d.l));return [50,100,200,250,500,1000].find(s=>r/s<=5)||1000}
+const X=x=>L+x*(W-L-R)/5,Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+function draw(){
+  const hl=$('hl').checked,st=niceStep();let g='';
+  for(let i=0;i<5;i++){if(i%2===0)g+=`<rect x="${X(i)}" y="${T}" width="${X(1)-X(0)}" height="${H-T-B}" fill="#f6f6f4"/>`}
+  for(let v=lo;v<=hi+1e-6;v+=st){g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e2e2df"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#5f5f5c">${nf0.format(v)}</text>`}
+  const dayDone=Math.floor(t+1e-6);
+  if(hl)D.days.forEach((d,i)=>{if(i<dayDone||(i===4&&t>=5)){g+=`<rect x="${X(i)+4}" y="${Y(d.h)}" width="${X(1)-X(0)-8}" height="${Y(d.l)-Y(d.h)}" fill="#E2001A" opacity=".09"/><line x1="${X(i)+4}" x2="${X(i+1)-4}" y1="${Y(d.h)}" y2="${Y(d.h)}" stroke="#1a7f3c" stroke-width="1.2"/><line x1="${X(i)+4}" x2="${X(i+1)-4}" y1="${Y(d.l)}" y2="${Y(d.l)}" stroke="#c4001a" stroke-width="1.2"/>`}});
+  g+=`<line x1="${L}" x2="${W-R}" y1="${Y(D.prev)}" y2="${Y(D.prev)}" stroke="#5f5f5c" stroke-dasharray="4 4"/><text x="${W-R-4}" y="${Y(D.prev)+15}" text-anchor="end" font-size="11" fill="#5f5f5c">Schluss Vorwoche ${nf2.format(D.prev)}</text>`;
+  D.days.forEach((d,i)=>{g+=`<text x="${(X(i)+X(i+1))/2}" y="${H-12}" text-anchor="middle" font-size="13" fill="${i===Math.min(4,Math.ceil(t)-1)?'#1d1d1b':'#5f5f5c'}" font-weight="${i===Math.min(4,Math.ceil(t)-1)?700:400}">${esc(d.s)} ${esc(d.t)}</text>`;if(i)g+=`<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${H-B}" stroke="#d6d6d3"/>`});
+  g+=`<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="#9d9d99"/>`;
+  if(t>0){const q=P.filter(p=>p[0]<=t+1e-9);q.push([t,valAt(t)]);const d='M'+q.map(p=>X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' L');
+    g+=`<path d="${d}" fill="none" stroke="#1d1d1b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    for(let i=0;i<dayDone&&i<5;i++)g+=`<circle cx="${X(i+1)}" cy="${Y(D.days[i].c)}" r="3.5" fill="#fff" stroke="#1d1d1b" stroke-width="1.6"/>`}
+  if(hl&&t>=5){const iH=D.days.reduce((a,d,i)=>d.h>D.days[a].h?i:a,0),iL=D.days.reduce((a,d,i)=>d.l<D.days[a].l?i:a,0);
+    const lab=(i,v,txt,col,dy)=>{const cx=(X(i)+X(i+1))/2,tx=Math.min(Math.max(cx,L+80),W-R-80);return `<text x="${tx}" y="${Y(v)+dy}" text-anchor="middle" font-size="13" font-weight="700" fill="${col}">${txt} ${nf2.format(v)}</text>`};
+    g+=lab(iH,D.days[iH].h,'Wochenhoch','#1a7f3c',-7)+lab(iL,D.days[iL].l,'Wochentief','#c4001a',17)}
+  const cy=Y(valAt(t));g+=`<circle cx="${X(t)}" cy="${cy}" r="6" fill="#E2001A" stroke="#fff" stroke-width="2"/>`;
+  $('chart').innerHTML=g;
+}
+function timeLabel(x){if(x<=0)return 'Ausgangslage: Schluss der Vorwoche';const i=Math.min(4,Math.ceil(x)-1),f=x-i,d=D.days[i];
+  if(f>=.999)return `${d.n}, ${d.t} · Schluss 17:30 Uhr`;const m=Math.round(540+f*510);return `${d.n}, ${d.t} · ${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')} Uhr`}
+function ui(){
+  const v=valAt(t);$('cv').textContent=nf2.format(v);
+  const ch=(v/D.prev-1)*100;$('cchg').textContent=t>0?pct(ch)+' zur Vorwoche':'';$('cchg').className='chg '+(ch>=0?'pos':'neg');
+  $('cw').textContent=timeLabel(t);
+  const i=Math.min(4,Math.ceil(t)-1);
+  if(i<0){$('pday').textContent='Schluss Vorwoche';$('ptab').innerHTML=`<tr class="sum"><td>Schlusskurs</td><td>${nf2.format(D.prev)}</td></tr>`}
+  else{const d=D.days[i],pc=i?D.days[i-1].c:D.prev,done=t>=i+1-1e-6,dc=(d.c/pc-1)*100;
+    $('pday').textContent=`${d.n}, ${d.t}`;
+    $('ptab').innerHTML=`<tr><td>Eröffnung</td><td>${nf2.format(d.o)}</td></tr><tr><td>Tageshoch</td><td>${done?nf2.format(d.h):'…'}</td></tr><tr><td>Tagestief</td><td>${done?nf2.format(d.l):'…'}</td></tr><tr class="sum"><td>Schluss</td><td>${done?nf2.format(d.c):'…'}</td></tr><tr><td>Veränderung</td><td class="${done?(dc>=0?'pos':'neg'):''}">${done?pts(d.c-pc)+' ('+pct(dc)+')':'…'}</td></tr>`}
+  if($('hl').checked&&t>=5){const mh=D.days.reduce((a,d)=>d.h>a.h?d:a),ml=D.days.reduce((a,d)=>d.l<a.l?d:a);
+    $('pwk').innerHTML=`<h3>Woche (im Handelsverlauf)</h3><table class="kv"><tr><td>Wochenhoch (${esc(mh.s)})</td><td class="pos">${nf2.format(mh.h)}</td></tr><tr><td>Wochentief (${esc(ml.s)})</td><td class="neg">${nf2.format(ml.l)}</td></tr><tr class="sum"><td>Spanne</td><td>${nf2.format(mh.h-ml.l)}</td></tr></table>`}else $('pwk').innerHTML='';
+  $('sl').value=Math.round(t*100);
+  [...$('dbtn').children].forEach((b,k)=>b.classList.toggle('on',k===i));
+  draw();
+}
+function goTo(to,cb,dur){cancelAnimationFrame(anim);const s0=t,t0=performance.now(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;dur=reduce?1:(dur||Math.max(500,Math.abs(to-s0)*1400));
+  const f=now=>{const k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;t=Math.max(0,Math.min(5,s0+(to-s0)*e));ui();if(k<1)anim=requestAnimationFrame(f);else{t=to;ui();cb&&cb()}};anim=requestAnimationFrame(f)}
+function setStep(s){step=Math.max(0,Math.min(6,s));const hlOn=step===6;if($('hl').checked!==hlOn){$('hl').checked=hlOn}goTo(Math.min(5,step))}
+$('dbtn').innerHTML='';function dayBtns(){$('dbtn').innerHTML=D.days.map((d,i)=>`<button data-i="${i}">${esc(d.s)}</button>`).join('')}
+$('dbtn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stopPlay();step=+b.dataset.i+1;goTo(step)});
+$('sl').addEventListener('input',e=>{stopPlay();cancelAnimationFrame(anim);t=+e.target.value/100;step=Math.ceil(t);ui()});
+$('hl').addEventListener('change',()=>{if($('hl').checked&&t<5){goTo(5);step=6}else step=$('hl').checked?6:Math.ceil(t);ui()});
+function stopPlay(){playing=false;$('play').textContent='▶ Abspielen'}
+$('play').addEventListener('click',()=>{if(playing){stopPlay();cancelAnimationFrame(anim);return}playing=true;$('play').textContent='❚❚ Pause';$('hl').checked=false;t=0;ui();goTo(5,()=>{stopPlay();step=5},9000)});
+
+/* ---------- Auswertung ---------- */
+function evalSlide(){
+  const ds=D.days,last=ds[4].c,wch=last-D.prev,mh=ds.reduce((a,d)=>d.h>a.h?d:a),ml=ds.reduce((a,d)=>d.l<a.l?d:a);
+  const chg=ds.map((d,i)=>(d.c/(i?ds[i-1].c:D.prev)-1)*100),best=chg.indexOf(Math.max(...chg)),worst=chg.indexOf(Math.min(...chg));
+  const avgR=ds.reduce((a,d)=>a+(d.h-d.l),0)/5,up=chg.filter(c=>c>0).length;
+  $('kz').innerHTML=[
+    ['Schlussstand '+esc(ds[4].t),nf2.format(last)+' Pkt.'],
+    ['Veränderung zur Vorwoche',`<span class="${wch>=0?'pos':'neg'}">${pts(wch)} Pkt. (${pct(wch/D.prev*100)})</span>`],
+    ['Wochenhoch (Handelsverlauf)',nf2.format(mh.h)+' Pkt. ('+esc(mh.s)+')'],
+    ['Wochentief (Handelsverlauf)',nf2.format(ml.l)+' Pkt. ('+esc(ml.s)+')'],
+    ['Handelsspanne der Woche',nf2.format(mh.h-ml.l)+' Pkt. ('+nf2.format((mh.h-ml.l)/D.prev*100)+' %)'],
+    ['Durchschnittliche Tagesspanne',nf2.format(avgR)+' Pkt.'],
+    ['Stärkster Handelstag',esc(ds[best].n)+', '+pct(chg[best])],
+    ['Schwächster Handelstag',esc(ds[worst].n)+', '+pct(chg[worst])],
+    ['Tage mit Kursgewinn',up+' von 5']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  const BW=560,BH=230,bl=40,br=10,bt=18,bb=30,mx=Math.max(1,...chg.map(Math.abs))*1.25,zy=bt+(BH-bt-bb)/2,sc=(BH-bt-bb)/2/mx,bw=(BW-bl-br)/5;
+  let g=`<line x1="${bl}" x2="${BW-br}" y1="${zy}" y2="${zy}" stroke="#9d9d99"/>`;
+  chg.forEach((c,i)=>{const x=bl+i*bw+bw*.28,w=bw*.44,h=Math.abs(c)*sc,y=c>=0?zy-h:zy;
+    g+=`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(1,h)}" fill="${c>=0?'#1a7f3c':'#c4001a'}"/><text x="${x+w/2}" y="${c>=0?y-6:y+h+14}" text-anchor="middle" font-size="13" font-weight="700" fill="${c>=0?'#1a7f3c':'#c4001a'}">${pct(c)}</text><text x="${x+w/2}" y="${BH-8}" text-anchor="middle" font-size="13" fill="#5f5f5c">${esc(ds[i].s)} ${esc(ds[i].t)}</text>`});
+  $('bars').innerHTML=g;
+}
+
+/* ---------- Texte, Kopf- und Fußzeilen ---------- */
+function labels(){
+  const kwn=D.kw.replace(/\D/g,'');
+  $('hkw').textContent=D.kw;
+  const ttkw=$('ttkw');if(ttkw)ttkw.textContent=`Kalenderwoche ${kwn} · ${D.days[0].t} – ${D.days[4].t}${(D.bis||'').slice(-4)}`;
+  document.querySelectorAll('.ft span:first-child').forEach(s=>s.textContent=`Wirtschaftsnews der Woche · ${D.kw} · Allgemeine BWL`);
+}
+document.querySelectorAll('[contenteditable][data-k]').forEach(el=>{const v=store.get('dax-deck-'+el.dataset.k);if(v!==null)el.innerHTML=v;
+  el.addEventListener('input',()=>store.set('dax-deck-'+el.dataset.k,el.innerHTML));
+  el.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text'))})});
+
+/* ---------- Bild ---------- */
+const drop=$('drop');
+if(drop){
+  const setImg=f=>{if(!f||!f.type.startsWith('image/'))return;const r=new FileReader();r.onload=()=>{const im=new Image();im.alt='Bild zur Nachricht';im.src=r.result;drop.innerHTML='';drop.appendChild(im);store.set('dax-deck-img',r.result)};r.readAsDataURL(f)};
+  $('file').addEventListener('change',e=>setImg(e.target.files[0]));
+  drop.addEventListener('dragover',e=>e.preventDefault());
+  drop.addEventListener('drop',e=>{e.preventDefault();setImg(e.dataTransfer.files[0])});
+  const sv=store.get('dax-deck-img');if(sv&&sv.startsWith('data:image/')){const im=new Image();im.alt='Bild zur Nachricht';im.src=sv;drop.innerHTML='';drop.appendChild(im)}
+}
+
+/* ---------- Navigation ---------- */
+function next(){if(slides[cur]===toolSlide&&step<6){stopPlay();setStep(step+1);return}show(cur+1)}
+function prev(){if(slides[cur]===toolSlide&&step>0){stopPlay();setStep(step-1);return}show(cur-1)}
+$('bnext').addEventListener('click',next);$('bprev').addEventListener('click',prev);
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('[contenteditable],textarea,input[type=text]')||$('dlg').classList.contains('on'))return;
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='f'||e.key==='F')fs();
+  else if(e.key==='h'||e.key==='H'){if(slides[cur]===toolSlide){$('hl').checked=!$('hl').checked;$('hl').dispatchEvent(new Event('change'))}}
+});
+function fs(){try{if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen()}catch(e){}}
+$('bfs').addEventListener('click',fs);
+
+/* ---------- Daten-Dialog ---------- */
+$('bdata').addEventListener('click',()=>{$('dj').value=JSON.stringify(D,null,1);$('dmsg').textContent='';$('dlg').classList.add('on');$('dj').focus()});
+$('dclose').addEventListener('click',()=>$('dlg').classList.remove('on'));
+$('dapply').addEventListener('click',()=>{try{D=valid(JSON.parse($('dj').value));store.set('dax-deck-data',JSON.stringify(D));init();$('dmsg').textContent='Übernommen.'}catch(err){$('dmsg').textContent='Fehler in den Daten ('+err.message+'). Bitte Format prüfen.'}});
+$('dcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('dj').value);$('dmsg').textContent='Kopiert.'}catch(e){$('dj').select();$('dmsg').textContent='Bitte mit Cmd+C kopieren.'}});
+$('dreset').addEventListener('click',()=>{D=clone(SAMPLE);store.set('dax-deck-data',JSON.stringify(D));$('dj').value=JSON.stringify(D,null,1);init();$('dmsg').textContent='Beispielwoche geladen.'});
+
+document.querySelectorAll('.slide .num').forEach((n,k)=>n.textContent=String(k+1));
+function init(){buildP();range();dayBtns();labels();t=0;step=0;$('hl').checked=false;ui();evalSlide()}
+init();
+const sv=parseInt(store.get('dax-deck-slide')||'0',10);show(isFinite(sv)?Math.min(sv,slides.length-1):0);
+}
+</script>
+</body>
+</html>
