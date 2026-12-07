@@ -47,7 +47,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ctl{display:flex;align-items:center;gap:8px;margin-top:4px}
 .ctl button{height:32px;border:1px solid #b9b9b5;background:#fff;border-radius:4px;padding:0 12px;font-size:13px}
 .ctl .play{background:var(--ink);color:#fff;border-color:var(--ink)}
-.ctl input[type=range]{flex:1;accent-color:var(--red)}
+.slw{flex:1;position:relative;padding-bottom:16px}.slw input{width:100%;margin:0;accent-color:var(--red)}
+.tk{position:absolute;left:8px;right:8px;top:18px;height:16px}
+.tk button{position:absolute;transform:translateX(-50%);white-space:nowrap;border:0;background:none;padding:8px 0 0;font-size:10px;color:var(--mut);height:auto;line-height:1}
+.tk button::before{content:"";position:absolute;top:0;left:calc(50% - 1px);width:2px;height:6px;background:#9d9d99}
+.tk button.on{color:var(--ink);font-weight:700}
+.tk button:first-child{transform:translateX(-1px)}.tk button:first-child::before{left:0}
+.tk button:last-child{transform:translateX(calc(-100% + 1px))}.tk button:last-child::before{left:auto;right:0}
 .ctl label{font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer}
 .ctl label input{accent-color:var(--red);width:16px;height:16px}
 .perf{position:absolute;left:56px;right:56px;bottom:72px;display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--rule);padding-top:10px}
@@ -73,7 +79,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       <svg id="chart" viewBox="0 0 850 380" role="img" aria-label="DAX-Verlauf vom 02.12. bis 09.12.2026"></svg>
       <div class="ctl">
         <button class="play" id="play">▶ Abspielen</button>
-        <input type="range" id="sl" min="0" max="600" value="0" aria-label="Zeitpunkt">
+        <div class="slw"><input type="range" id="sl" min="0" max="600" value="0" aria-label="Zeitpunkt"><div class="tk" id="tk"></div></div>
         <label><input type="checkbox" id="hl"> Hoch/Tief</label>
       </div>
     </div>
@@ -176,12 +182,15 @@ function ui(){
   else{const d=DAYS[i];$('kd').textContent=d.t;$('ko').textContent=nf2.format(d.o);$('kl').textContent=dn?nf2.format(d.l):'…';$('kh').textContent=dn?nf2.format(d.h):'…';$('rm').style.left=Math.max(0,Math.min(100,(v-d.l)/(d.h-d.l)*100))+'%'}
   if($('hl').checked&&t>=N){const mh=DAYS.reduce((a,d)=>d.h>a.h?d:a),ml=DAYS.reduce((a,d)=>d.l<a.l?d:a);$('wk').innerHTML=`<div><span>Hoch im Zeitraum (${esc(mh.t)})</span><b class="pos">${nf2.format(mh.h)}</b></div><div><span>Tief im Zeitraum (${esc(ml.t)})</span><b>${nf2.format(ml.l)}</b></div><div><span>Spanne</span><b>${nf2.format(mh.h-ml.l)}</b></div>`}else $('wk').innerHTML='';
   $('perf').innerHTML=PL.map((p,s)=>{const k=DAYS.findIndex(d=>d.slot===s);if(k<0||t<k+1-1e-6)return `<div>${p.s} ${p.t}<b style="color:#b8b8b5">–</b></div>`;const d=DAYS[k],c=(d.c/(k?DAYS[k-1].c:B)-1)*100;return `<div class="${k===i?'on':''}">${p.s} ${p.t}<b class="${c>=0?'pos':'neg'}">${pct(c)}</b></div>`}).join('');
-  $('sl').value=Math.round(t/N*600);$('chart').innerHTML=chart()}
+  $('sl').value=Math.round(t/N*600);[...$('tk').children].forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.k-t)<1e-6));$('chart').innerHTML=chart()}
 function goTo(to,cb,dur){cancelAnimationFrame(anim);const s0=t,t0=performance.now(),rd=matchMedia('(prefers-reduced-motion: reduce)').matches;dur=rd?1:(dur||Math.max(500,Math.abs(to-s0)*1300));
   const f=now=>{const k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;t=Math.max(0,Math.min(N,s0+(to-s0)*e));ui();if(k<1)anim=requestAnimationFrame(f);else{t=to;ui();cb&&cb()}};anim=requestAnimationFrame(f)}
 function setStep(s){step=Math.max(0,Math.min(N+1,s));$('hl').checked=step===N+1;goTo(Math.min(N,step))}
 function stopPlay(){playing=false;$('play').textContent='▶ Abspielen'}
-$('sl').addEventListener('input',e=>{stopPlay();cancelAnimationFrame(anim);t=+e.target.value/600*N;step=Math.ceil(t);ui()});
+$('sl').addEventListener('input',e=>{stopPlay();cancelAnimationFrame(anim);let x=+e.target.value/600*N;const r=Math.round(x);if(Math.abs(x-r)<0.12)x=r;t=x;step=Math.ceil(t);ui()});
+$('sl').addEventListener('change',()=>{const r=Math.round(t);step=r;goTo(r,null,300)});
+$('tk').innerHTML=Array.from({length:N+1},(_,k)=>`<button data-k="${k}" style="left:${k/N*100}%" aria-label="${k?'Schluss '+DAYS[k-1].t:'Start'}">${k?PL[DAYS[k-1].slot].s+' '+DAYS[k-1].t:'Start'}</button>`).join('');
+$('tk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stopPlay();step=+b.dataset.k;if($('hl').checked&&step<N)$('hl').checked=false;goTo(step)});
 $('hl').addEventListener('change',()=>{if($('hl').checked&&t<N){goTo(N);step=N+1}else step=$('hl').checked?N+1:Math.ceil(t);ui()});
 $('play').addEventListener('click',()=>{if(playing){stopPlay();cancelAnimationFrame(anim);return}playing=true;$('play').textContent='❚❚ Pause';$('hl').checked=false;t=0;ui();goTo(N,()=>{stopPlay();step=N},1500*N)});
 
